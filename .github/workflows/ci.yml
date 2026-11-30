@@ -94,6 +94,30 @@ jobs:
       - run: node scripts/check-decision-log-order.mjs
 
 
+  # The shared spell check (UAMS-Web/uams-claude-skills#173): `npm run spell` runs cspell over the
+  # repository's own prose and code, and fails when it checks too few files to be trusted.
+  spell:
+    name: Spell check
+    runs-on: ubuntu-latest
+    # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
+    if: vars.RUN_REMOTE_CI != 'false'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # `@statamic/cms` is a `file:` link into `vendor/statamic/cms`, so `npm ci` needs Composer's
+      # install first.
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Pin npm to the engines floor
+        run: npm install -g npm@^11.10.0
+
+      - run: npm ci
+      - run: npm run spell
+
   audit:
     name: Composer audit (locked packages)
     runs-on: ubuntu-latest
@@ -244,7 +268,7 @@ jobs:
   # otherwise fail on those skips and block every merge, where the switch means "nothing ran".
   ci:
     name: CI
-    needs: [checks, decision-log, audit, scripts, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
+    needs: [checks, decision-log, spell, audit, scripts, built-assets, parallel-safe, compatibility-lowest, compatibility-php85]
     if: always() && vars.RUN_REMOTE_CI != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5

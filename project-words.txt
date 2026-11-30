@@ -10,22 +10,56 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# This repository's own words are all names that cannot be reworded (american-english-prose, first
+# category), each in a file that is not the sync's:
+# - Package and vendor names: `cweagans` (cweagans/composer-patches), `flysystem` (the
+#   league/flysystem package the setup action names), `mitydigital` and `sitemapamic` (the add-on
+#   check-slowest-class.php cites), `paratest` and `nparatest` (the parallel runner; the second is a
+#   `
+` escape in front of it), `pestphp` (the Pest vendor name), `shivammathur` (the setup-php
+#   action), `uamswp` (a vendor name in rector.php), `vitest` (the test runner ci.yml names).
+# - Framework names: `Macroable` (the Laravel trait), `Stache` (Statamic's content store, also a
+#   storage directory the tests must not share), `Testbench` (Orchestra Testbench), `uniqid` (the PHP
+#   function AGENTS.md tells a test to call) and `Vites` (the Statamic method `availableVites`).
+# - Identifiers fixed by this repository's guard scripts: `ENCAPSED`, `NULLSAFE` and `VARARG`
+#   (PHP token names the parallel-safe check reads) and `Narrowings` and `ungated` (the function
+#   names `scanForAssertNarrowings` and `ungatedJobs`).
 ampcode
 cntrl
+cweagans
+ENCAPSED
+flysystem
 frontmatter
 Larastan
 laravel
 Livewire
+Macroable
+mitydigital
 multisite
+Narrowings
+nparatest
+NULLSAFE
 Packagist
+paratest
 PCOV
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+shivammathur
+sitemapamic
 sprintf
+Stache
 Statamic
 strtolower
+Testbench
 UAMS
+uamswp
+ungated
+uniqid
+VARARG
+Vites
+vitest
 wcag
 worktrees
