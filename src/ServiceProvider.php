@@ -54,8 +54,6 @@ class ServiceProvider extends AddonServiceProvider
     #[\Override]
     public function register(): void
     {
-        parent::register();
-
         // Let both subclasses come back from the cache when the host restricts which classes
         // the cache may unserialize (`cache.serializable_classes` false or an allow-list),
         // because the Stache caches every collection and taxonomy as one of them
