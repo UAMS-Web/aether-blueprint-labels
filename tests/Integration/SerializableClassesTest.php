@@ -27,7 +27,7 @@ use UAMSWeb\Aether\BlueprintLabels\Taxonomies\Taxonomy;
  */
 function bootAddonAgain(): void
 {
-    (new ServiceProvider(app()))->bootAddon();
+    new ServiceProvider(app())->bootAddon();
 }
 
 /**
