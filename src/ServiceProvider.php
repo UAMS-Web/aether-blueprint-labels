@@ -54,5 +54,10 @@ class ServiceProvider extends AddonServiceProvider
 
         // Do the same for every taxonomy, so its create label can follow the blueprint
         $this->app->bind(TaxonomyContract::class, Taxonomy::class);
+
+        // Let both subclasses come back from the cache when the host restricts which classes
+        // the cache may unserialize (`cache.serializable_classes` false or an allow-list),
+        // because the Stache caches every collection and taxonomy as one of them
+        $this->registerSerializableClasses([Collection::class, Taxonomy::class]);
     }
 }
