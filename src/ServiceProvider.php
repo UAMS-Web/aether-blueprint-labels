@@ -44,6 +44,25 @@ class ServiceProvider extends AddonServiceProvider
     protected $vite = self::VITE;
 
     /**
+     * Register the add-on's cache-serializable classes.
+     *
+     * Done here, not in `bootAddon()`: the file cache store copies
+     * `cache.serializable_classes` when it is built, and in a host it is built before
+     * add-ons boot, so a class added later never reaches it. Statamic registers its own
+     * classes from `register()` for the same reason.
+     */
+    #[\Override]
+    public function register(): void
+    {
+        parent::register();
+
+        // Let both subclasses come back from the cache when the host restricts which classes
+        // the cache may unserialize (`cache.serializable_classes` false or an allow-list),
+        // because the Stache caches every collection and taxonomy as one of them
+        $this->registerSerializableClasses([Collection::class, Taxonomy::class]);
+    }
+
+    /**
      * Boot the add-on once Statamic has booted.
      */
     public function bootAddon(): void
@@ -54,10 +73,5 @@ class ServiceProvider extends AddonServiceProvider
 
         // Do the same for every taxonomy, so its create label can follow the blueprint
         $this->app->bind(TaxonomyContract::class, Taxonomy::class);
-
-        // Let both subclasses come back from the cache when the host restricts which classes
-        // the cache may unserialize (`cache.serializable_classes` false or an allow-list),
-        // because the Stache caches every collection and taxonomy as one of them
-        $this->registerSerializableClasses([Collection::class, Taxonomy::class]);
     }
 }
