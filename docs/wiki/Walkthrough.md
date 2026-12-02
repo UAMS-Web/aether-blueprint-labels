@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.1.2.
 
 By the end of this page the `pages` collection's create page reads "Create News Article" when it is opened for the `news` blueprint, and "Create Page" for every other blueprint.
 
