@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.1.2.
 
 ## Create-entry labels
 
