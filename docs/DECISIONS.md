@@ -71,3 +71,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** The alternatives rejected for the collection label, for the same reasons. One shared subclass for both: collections and taxonomies share no base class, so each needs its own.
 
 **Companion.** `UAMS-Web/aether-blueprint-labels#3`.
+
+---
+
+## 2026-12-02: Bind the contracts and register the cache classes from `register()`, not `bootAddon()` (host compatibility)
+
+**Decision.** The service provider registers its collection and taxonomy subclasses as cache-serializable classes from `register()`, and binds both contracts from an `app->booting()` callback queued in `register()`. It no longer overrides `bootAddon()`. This supersedes where the two entries above place the binding.
+
+**Why.** Statamic runs `bootAddon()` from a `Statamic::booted()` callback, after every provider has booted. Two host behaviors land before it. The file cache store copies `cache.serializable_classes` when it is built, so a class registered later never reaches it (`UAMS-Web/aether-blueprint-labels#62` and `#65`, a host with the option set to `false`). A host's routes can read a collection while they load, which builds and caches the collections store with Statamic's own class before the binding exists (`UAMS-Web/aether-blueprint-labels#68`). A `booting` callback runs after every provider's `register()`, so the binding still overrides Statamic's own, and before any provider boots.
+
+**Rejected.** Binding directly in `register()`: Statamic binds its own collection in `AppServiceProvider::register()`, and add-on and application provider order is not a guarantee, so a direct binding can be overridden. Keeping `bootAddon()` and clearing the Stache afterward: it rebuilds the store on every boot and leaves a window in which a collection is read as Statamic's class.
+
+**Companion.** `UAMS-Web/aether-blueprint-labels#68`.
