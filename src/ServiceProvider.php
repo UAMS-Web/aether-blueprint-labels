@@ -44,12 +44,14 @@ class ServiceProvider extends AddonServiceProvider
     protected $vite = self::VITE;
 
     /**
-     * Register the add-on's cache-serializable classes.
+     * Register the add-on's cache-serializable classes and queue its contract bindings.
      *
-     * Done here, not in `bootAddon()`: the file cache store copies
-     * `cache.serializable_classes` when it is built, and in a host it is built before
-     * add-ons boot, so a class added later never reaches it. Statamic registers its own
-     * classes from `register()` for the same reason.
+     * Both belong here rather than in `bootAddon()`, which Statamic runs only after every
+     * provider has booted. The file cache store copies `cache.serializable_classes` when it
+     * is built, and a host's routes can read a collection while they load, building and
+     * caching the whole collections store with Statamic's own class, so a binding made in
+     * `bootAddon()` comes too late. Statamic registers its own classes from `register()`
+     * for the same reason.
      */
     #[\Override]
     public function register(): void
@@ -58,18 +60,16 @@ class ServiceProvider extends AddonServiceProvider
         // the cache may unserialize (`cache.serializable_classes` false or an allow-list),
         // because the Stache caches every collection and taxonomy as one of them
         $this->registerSerializableClasses([Collection::class, Taxonomy::class]);
-    }
 
-    /**
-     * Boot the add-on once Statamic has booted.
-     */
-    public function bootAddon(): void
-    {
-        // Make every collection the add-on's subclass, so its create label can follow the blueprint.
-        // Done here rather than in register(), which runs before Statamic binds its own collection.
-        $this->app->bind(CollectionContract::class, Collection::class);
+        // Bind both contracts once every provider has registered, so the binding overrides
+        // Statamic's own, and before any provider boots, so it precedes anything that reads
+        // a collection while routes load. A `booting` callback is the only point between.
+        $this->app->booting(function (): void {
+            // Make every collection the add-on's subclass, so its create label can follow the blueprint
+            $this->app->bind(CollectionContract::class, Collection::class);
 
-        // Do the same for every taxonomy, so its create label can follow the blueprint
-        $this->app->bind(TaxonomyContract::class, Taxonomy::class);
+            // Do the same for every taxonomy, so its create label can follow the blueprint
+            $this->app->bind(TaxonomyContract::class, Taxonomy::class);
+        });
     }
 }
