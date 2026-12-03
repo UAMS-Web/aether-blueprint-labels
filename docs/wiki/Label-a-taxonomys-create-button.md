@@ -1,4 +1,4 @@
-Written against v0.1.3.
+Written against v0.1.4.
 
 A taxonomy's create-term label follows its blueprint the same way a collection's create-entry label does. This guide gives the `tags` taxonomy a "Create Topic Tag" label for its `topic` blueprint.
 
