@@ -28,8 +28,13 @@ ampcode
 cntrl
 cweagans
 ENCAPSED
+esac
 flysystem
 frontmatter
+gsub
+inrun
+inscore
+intests
 Larastan
 laravel
 Livewire
@@ -41,7 +46,9 @@ nparatest
 NULLSAFE
 Packagist
 paratest
+PATHEXT
 PCOV
+perfile
 pestphp
 phpcs
 phpstan
