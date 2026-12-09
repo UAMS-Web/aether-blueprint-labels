@@ -1,5 +1,3 @@
-Written against v0.1.4.
-
 ## Create-entry labels
 
 A collection's create-entry button and page title read their text from the application's `messages` translations, and the add-on lets a blueprint choose a different text. The Control Panel passes the blueprint to the create page as the `blueprint` query parameter, and the add-on reads it.
