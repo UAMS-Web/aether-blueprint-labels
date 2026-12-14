@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -83,3 +83,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Binding directly in `register()`: Statamic binds its own collection in `AppServiceProvider::register()`, and add-on and application provider order is not a guarantee, so a direct binding can be overridden. Keeping `bootAddon()` and clearing the Stache afterward: it rebuilds the store on every boot and leaves a window in which a collection is read as Statamic's class.
 
 **Companion.** `UAMS-Web/aether-blueprint-labels#68`.
+
+---
+
+## 2026-12-14: Raise the `statamic/cms` floor to `^6.43.2` (dependencies)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`. The repository owner decided it for every repository.
+
+**Why.** `uams-web/patches-statamic-cms` pins an exact 6.43 release and the version in use is on the 6.43 line or later, so the older releases that `^6.35` allowed were not tested.
+
+**Rejected.** Keeping `^6.35`: it promises releases nothing tests.
+
+**Companion.** `UAMS-Web/aether-blueprint-labels#116`.
