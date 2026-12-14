@@ -9,7 +9,8 @@ name: CI
 # repository's own: they are not in the chain, so they stay here as plain jobs.
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
-# the chain reaches this repository only when the tag here moves. Dependabot does not move it.
+# the chain reaches this repository only when the tag here moves. Dependabot proposes that move in
+# its `github-actions` updates, and it is reviewed like any other change.
 # Mutation testing is on: `src/` holds the add-on's code, so the chain's `mutate` job has
 # mutants to create. The template ran with `mutate: false` while `src/` held no code a mutator
 # changes, where `composer mutate -- --min=100` printed "0 Mutations for 0 Files created" and exited 1.
@@ -212,19 +213,22 @@ jobs:
       - run: composer test:parallel-safe
 
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
-  # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
-  # Pest) against the others:
+  # job above runs one combination. These legs run the dependency-sensitive checks against the
+  # others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
-  #     pulled to their lowest, so an API newer than the declared floor fails here.
-  #   - php85: the locked dependencies on PHP 8.5.
+  #     pulled to their lowest, so an API newer than the declared floor fails here. It runs
+  #     Larastan and Pest.
+  #   - php85: the locked dependencies on PHP 8.5. It runs Pest only: the chain's PHPStan job
+  #     analyzes PHP 8.4 through 8.5 from `phpVersion` in `phpstan.neon.dist`.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
   # Check names carry no version number for the same reason: the ruleset's list stays stable.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` in
+  # place of the two names below. Neither name is a required check: `main` requires the `CI`
+  # aggregate, which needs both jobs.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
@@ -261,7 +265,6 @@ jobs:
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
 
-      - run: composer stan
       - run: composer test
 
   # The aggregate a ruleset requires; see THE `CI` AGGREGATE in the header. `always()` runs it
