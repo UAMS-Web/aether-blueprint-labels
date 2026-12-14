@@ -55,7 +55,7 @@ parameters:
     # 8.2 = 80200, 8.3 = 80300, 8.4 = 80400, 8.5 = 80500.
     phpVersion:
         min: 80400
-        max: 80400
+        max: 80500
 
     # The highest level the code passes today. Find it by running
     # from 0 upward (see the code-quality skill), then raise it by one per
