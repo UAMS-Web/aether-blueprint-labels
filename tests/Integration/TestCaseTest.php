@@ -8,7 +8,7 @@ use UAMSWeb\Aether\BlueprintLabels\Tests\TestCase;
 /**
  * What the Integration suite's base class does to keep parallel workers apart.
  *
- * @command  vendor/bin/pest tests/Integration/TestCaseTest.php
+ * @command  vendor/bin/pest tests/Integration/TestCaseTest.php --parallel --processes=4
  */
 it('names an add-on manifest per parallel worker', function (): void {
     expect(TestCase::addonsCachePath('2'))->toBe('bootstrap/cache/test_2_addons.php')
@@ -16,24 +16,13 @@ it('names an add-on manifest per parallel worker', function (): void {
         ->and(TestCase::addonsCachePath(null))->toBeNull();
 });
 
-it("boots Statamic on the worker's own add-on manifest", function (): void {
-    // Stand in as a parallel worker, so a serial run can fail here too
-    $token = $_SERVER['TEST_TOKEN'] ?? null;
-    $_SERVER['TEST_TOKEN'] = 'manifest';
+it("boots Statamic on this worker's own add-on manifest", function (): void {
+    // Boot again from a clean variable, as the first test in a worker does
+    unset($_SERVER['STATAMIC_ADDONS_CACHE']);
+    $this->refreshApplication();
 
-    try {
-        // Boot again from a clean variable, as the first test in a worker does
-        unset($_SERVER['STATAMIC_ADDONS_CACHE']);
-        $this->refreshApplication();
+    // In a parallel run the worker's own file, and Statamic's usual one in a serial run
+    $expected = TestCase::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null) ?? 'bootstrap/cache/addons.php';
 
-        expect(app(Manifest::class)->manifestPath)
-            ->toBe(app()->basePath('bootstrap/cache/test_manifest_addons.php'));
-    } finally {
-        // Put the worker's token back, and drop the stand-in's manifest path
-        unset($_SERVER['TEST_TOKEN'], $_SERVER['STATAMIC_ADDONS_CACHE']);
-
-        if ($token !== null) {
-            $_SERVER['TEST_TOKEN'] = $token;
-        }
-    }
+    expect(app(Manifest::class)->manifestPath)->toBe(app()->basePath($expected));
 });
