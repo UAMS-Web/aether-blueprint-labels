@@ -13,8 +13,8 @@
 # This repository's own words are all names that cannot be reworded (american-english-prose, first
 # category), each in a file that is not the sync's:
 # - Package and vendor names: `cweagans` (cweagans/composer-patches), `flysystem` (the
-#   league/flysystem package the setup action names), `mitydigital` and `sitemapamic` (the add-on
-#   check-slowest-class.php cites), `paratest` and `nparatest` (the parallel runner; the second is a
+#   league/flysystem package the setup action names), 
+#   `paratest` and `nparatest` (the parallel runner; the second is a
 #   `
 ` escape in front of it), `pestphp` (the Pest vendor name), `shivammathur` (the setup-php
 absint
@@ -345,7 +345,6 @@ minervakb
 mispredicts
 misroute
 Mitel
-mitydigital
 mktemp
 mqdefault
 mrpunyapal
@@ -533,7 +532,6 @@ sigalrm
 simplexml
 singleproduct
 siteid
-sitemapamic
 sitemeta
 sitewide
 SKIPCI
