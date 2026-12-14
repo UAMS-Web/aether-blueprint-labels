@@ -9,7 +9,8 @@ name: CI
 # repository's own: they are not in the chain, so they stay here as plain jobs.
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
-# the chain reaches this repository only when the tag here moves. Dependabot does not move it.
+# the chain reaches this repository only when the tag here moves. Dependabot proposes that move in
+# its `github-actions` updates, and it is reviewed like any other change.
 # Mutation testing is on: `src/` holds the add-on's code, so the chain's `mutate` job has
 # mutants to create. The template ran with `mutate: false` while `src/` held no code a mutator
 # changes, where `composer mutate -- --min=100` printed "0 Mutations for 0 Files created" and exited 1.
@@ -221,8 +222,9 @@ jobs:
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` in
+  # place of the two names below. Neither name is a required check: `main` requires the `CI`
+  # aggregate, which needs both jobs.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
