@@ -59,9 +59,11 @@ on:
   schedule:
     - cron: '17 7 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. A push to the default
+# branch gets a group of its own, keyed on the commit, so a later merge never cancels an earlier
+# merge's pending run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -70,7 +72,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
@@ -211,11 +213,13 @@ jobs:
       - run: composer test:parallel-safe
 
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
-  # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
-  # Pest) against the others:
+  # job above runs one combination. These legs run the dependency-sensitive checks against the
+  # others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
-  #     pulled to their lowest, so an API newer than the declared floor fails here.
-  #   - php85: the locked dependencies on PHP 8.5.
+  #     pulled to their lowest, so an API newer than the declared floor fails here. It runs
+  #     Larastan and Pest.
+  #   - php85: the locked dependencies on PHP 8.5. It runs Pest only: the chain's PHPStan job
+  #     analyzes PHP 8.4 through 8.5 from `phpVersion` in `phpstan.neon.dist`.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
   # Check names carry no version number for the same reason: the ruleset's list stays stable.
@@ -261,7 +265,6 @@ jobs:
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
 
-      - run: composer stan
       - run: composer test
 
   # The aggregate a ruleset requires; see THE `CI` AGGREGATE in the header. `always()` runs it
